@@ -121,10 +121,4 @@ JWT-based authentication is implemented for secure access.
 - Feedback system
 - Clean, modular architecture
 
-## Author
 
-Poorvi Naveen\
-poorvinaveen31@gmail.com\
-Full Stack Developer\
-Infosys Springboard Virtual Internship Intern\
-CivicVision Project
