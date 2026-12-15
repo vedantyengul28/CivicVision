@@ -1,0 +1,84 @@
+<!-- frontend/CivicVision-frontend/src/app/modules/citizen/my-complaints/my-complaints.component.html -->
+<div class="page-wrapper">
+
+  <div class="dashboard-header">
+    <div class="header-text">
+      <h1>My Complaints</h1>
+      <p>Track the status of your reported issues</p>
+    </div>
+    <button mat-raised-button class="new-complaint-btn" routerLink="/citizen/submit-grievance">
+      <i class="material-icons">add_circle</i> Submit New Grievance
+    </button>
+  </div>
+
+  <div class="filter-toolbar">
+    <span class="filter-label">Filter by Status:</span>
+    <mat-button-toggle-group [value]="statusFilter" (change)="filterByStatus($event.value)" class="custom-toggles">
+      <mat-button-toggle value="ALL">All</mat-button-toggle>
+      <mat-button-toggle value="PENDING">Pending</mat-button-toggle>
+      <mat-button-toggle value="IN_PROGRESS">In Progress</mat-button-toggle>
+      <mat-button-toggle value="RESOLVED">Resolved</mat-button-toggle>
+      <mat-button-toggle value="REJECTED">Rejected</mat-button-toggle>
+      <mat-button-toggle value="REOPENED">Reopened</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Fetching records...</p>
+  </div>
+
+  <div *ngIf="!loading && filteredGrievances.length === 0" class="empty-state">
+    <div class="empty-icon">
+      <i class="material-icons">inbox</i>
+    </div>
+    <h3>No complaints found</h3>
+    <p>We couldn't find any records matching your current filter.</p>
+  </div>
+
+  <div *ngIf="!loading && filteredGrievances.length > 0" class="complaints-grid">
+    <mat-card *ngFor="let grievance of filteredGrievances" class="civic-card">
+
+      <div class="card-stripe"></div>
+
+      <div class="card-content-wrapper">
+        <div class="card-header-row">
+          <span class="category-badge">{{ grievance.categoryName }}</span>
+          <span class="date-text">{{ grievance.createdAt | date:'mediumDate' }}</span>
+        </div>
+
+        <mat-card-title class="card-title">{{ grievance.title }}</mat-card-title>
+
+        <p class="card-desc">{{ grievance.description }}</p>
+
+        <div class="card-meta">
+          <div class="location-row">
+            <i class="material-icons">place</i> {{ grievance.location }}
+          </div>
+
+          <div class="status-chips">
+            <span class="chip status-{{ grievance.status | lowercase }}">
+              {{ grievance.status | titlecase }}
+            </span>
+            <span class="chip priority-{{ grievance.priority | lowercase }}">
+              {{ grievance.priority | titlecase }} Priority
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button mat-button color="primary" (click)="viewGrievanceDetails(grievance.id!)">
+          View Details
+        </button>
+        <button mat-button class="track-btn" (click)="trackGrievance(grievance.id!)">
+          Track Status
+        </button>
+      </div>
+      <div *ngIf="grievance.status === 'REJECTED'" class="rejection-box">
+        <strong>Admin Remark:</strong>
+        <p>{{ grievance.adminRemark }}</p>
+      </div>
+    </mat-card>
+  </div>
+</div>

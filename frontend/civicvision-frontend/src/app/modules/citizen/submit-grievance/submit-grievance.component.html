@@ -1,0 +1,121 @@
+<!-- frontend/CivicVision-frontend/src/app/modules/citizen/submit-grievance/submit-grievance.component.html -->
+<div class="page-wrapper">
+  
+  <div class="form-container">
+    <div class="brand-stripe"></div>
+
+    <div class="form-header">
+      <h1><i class="material-icons">post_add</i> Submit Grievance</h1>
+      <p>Report issues in your community to help us build a better city.</p>
+    </div>
+
+    <form [formGroup]="grievanceForm" (ngSubmit)="onSubmit()" class="civic-form">
+      
+      <div class="form-section">
+        <h2 class="section-title">1. Basic Information</h2>
+
+        <div class="input-group">
+          <label for="category">Category</label>
+          <div class="input-wrapper">
+            <i class="material-icons input-icon">category</i>
+            <select id="category" formControlName="categoryId">
+              <option [ngValue]="null" disabled selected>Select a category...</option>
+              <option *ngFor="let category of categories" [ngValue]="category.categoryId">
+                {{ category.categoryName }}
+              </option>
+            </select>
+          </div>
+          <div *ngIf="grievanceForm.controls['categoryId'].touched && grievanceForm.controls['categoryId'].invalid" class="error-text">
+            Category is required.
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="title">Title</label>
+          <div class="input-wrapper">
+            <i class="material-icons input-icon">title</i>
+            <input id="title" type="text" formControlName="title" placeholder="Brief summary (e.g., Broken Streetlight)">
+          </div>
+          <div *ngIf="grievanceForm.controls['title'].touched && grievanceForm.controls['title'].invalid" class="error-text">
+            Title is required (min 5 chars).
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="description">Description</label>
+          <div class="input-wrapper text-area-wrapper">
+            <i class="material-icons input-icon">description</i>
+            <textarea id="description" formControlName="description" rows="4" placeholder="Provide detailed information..."></textarea>
+          </div>
+          <div *ngIf="grievanceForm.controls['description'].touched && grievanceForm.controls['description'].invalid" class="error-text">
+            Description is required (min 10 chars).
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="form-section">
+        <h2 class="section-title">2. Location Details</h2>
+
+        <div class="input-group">
+          <label for="location">Location / Landmark</label>
+          <div class="input-wrapper">
+            <i class="material-icons input-icon">place</i>
+            <input id="location" type="text" formControlName="location" placeholder="e.g., Near Central Park Main Gate">
+          </div>
+        </div>
+
+        <div class="coords-row">
+          <div class="input-group">
+            <label>Latitude</label>
+            <input type="number" formControlName="latitude" placeholder="Lat" readonly class="readonly-input">
+          </div>
+          <div class="input-group">
+            <label>Longitude</label>
+            <input type="number" formControlName="longitude" placeholder="Long" readonly class="readonly-input">
+          </div>
+          
+          <button type="button" (click)="getCurrentLocation()" class="geo-btn">
+            <i class="material-icons">my_location</i> Auto-Detect
+          </button>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="form-section">
+        <h2 class="section-title">3. Visual Evidence (Optional)</h2>
+
+        <div class="image-upload-box">
+          
+          <div *ngIf="!previewUrl" class="upload-placeholder" (click)="triggerFileInput()">
+            <div class="icon-circle">
+              <i class="material-icons">add_a_photo</i>
+            </div>
+            <p><strong>Click to upload</strong> or drag and drop</p>
+            <span>JPG, PNG up to 5MB</span>
+          </div>
+
+          <div *ngIf="previewUrl" class="preview-active">
+            <img [src]="previewUrl" alt="Preview" class="preview-img">
+            <button type="button" (click)="removeImage()" class="remove-img-btn" mat-mini-fab color="warn">
+              <i class="material-icons">close</i>
+            </button>
+          </div>
+
+          <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" routerLink="/citizen/dashboard">Cancel</button>
+        <button type="submit" class="btn-submit" [disabled]="grievanceForm.invalid || isSubmitting">
+          <span *ngIf="!isSubmitting">Submit Complaint</span>
+          <span *ngIf="isSubmitting">Submitting...</span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

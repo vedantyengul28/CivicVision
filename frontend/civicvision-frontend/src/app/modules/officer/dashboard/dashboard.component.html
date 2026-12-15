@@ -1,0 +1,122 @@
+<!--frontend/CivicVision-frontend/src/app/modules/officer/dashboard/dashboard.component.html-->
+<div class="dashboard-wrapper">
+
+  <div class="brand-stripe"></div>
+
+  <header class="dashboard-header">
+    <div class="welcome-text">
+      <h1>Welcome back, {{ officerName }}</h1>
+      <p>Here is your daily overview</p>
+    </div>
+
+    <div class="dept-badge">
+      <mat-icon>business</mat-icon>
+      <span>{{ department }} Department</span>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+
+    <div class="stat-card card-blue">
+      <div class="stat-content">
+        <div class="stat-value">{{ totalAssigned }}</div>
+        <div class="stat-label">Total Assigned</div>
+      </div>
+      <div class="stat-icon">
+        <mat-icon>assignment</mat-icon>
+      </div>
+    </div>
+
+    <div class="stat-card card-orange">
+      <div class="stat-content">
+        <div class="stat-value">{{ inProgress }}</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-icon">
+        <mat-icon>engineering</mat-icon>
+      </div>
+    </div>
+
+    <div class="stat-card card-red">
+      <div class="stat-content">
+        <div class="stat-value">{{ highPriority }}</div>
+        <div class="stat-label">High Priority</div>
+      </div>
+      <div class="stat-icon">
+        <mat-icon>priority_high</mat-icon>
+      </div>
+    </div>
+
+    <div class="stat-card card-green">
+      <div class="stat-content">
+        <div class="stat-value">{{ awaitingReview }}</div>
+        <div class="stat-label">Submitted</div>
+      </div>
+      <div class="stat-icon">
+        <mat-icon>hourglass_bottom</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-wrapper">
+
+    <div class="charts-section">
+      <h2>Performance Analytics</h2>
+
+      <div class="charts-grid">
+
+        <div class="chart-card">
+          <h3>My Grievance Status</h3>
+
+          <div class="chart-container">
+            <ngx-charts-pie-chart *ngIf="statusPieData.length > 0" [results]="statusPieData" [scheme]="colorScheme"
+              [legend]="true" legendTitle="Status" [labels]="true" [doughnut]="true">
+            </ngx-charts-pie-chart>
+            <div *ngIf="statusPieData.length === 0" style="text-align:center; padding-top: 50px;">
+              No data available
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>Avg Resolution Time (Hours)</h3>
+
+          <div class="chart-container">
+            <ngx-charts-bar-vertical [results]="barData" [scheme]="colorScheme" [xAxis]="true" [yAxis]="true"
+              [showXAxisLabel]="true" [showYAxisLabel]="true" xAxisLabel="Category" yAxisLabel="Hours">
+            </ngx-charts-bar-vertical>
+          </div>
+        </div>
+
+        <div class="chart-card full-width">
+          <h3>My Action Zones</h3>
+
+          <div class="chart-container">
+            <ngx-charts-heat-map [results]="heatMapData" [scheme]="colorScheme" [legend]="true" legendTitle="Intensity"
+              [xAxis]="true" [yAxis]="true" [showXAxisLabel]="true" [showYAxisLabel]="true" xAxisLabel="Location"
+              yAxisLabel="Count">
+            </ngx-charts-heat-map>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="action-banner">
+    <div class="banner-content">
+      <div class="banner-icon-circle">
+        <mat-icon>list_alt</mat-icon>
+      </div>
+      <div class="banner-text">
+        <h3>Manage Active Grievances</h3>
+        <p>View your assignment list, update statuses, and submit resolution proofs.</p>
+      </div>
+    </div>
+
+    <button class="action-btn" routerLink="/officer/assigned-grievances">
+      Go to Assignments <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+
+</div>

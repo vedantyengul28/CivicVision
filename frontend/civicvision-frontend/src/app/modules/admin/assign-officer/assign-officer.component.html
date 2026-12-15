@@ -1,0 +1,164 @@
+<!--frontend/CivicVision-frontend/src/app/modules/admin/assign-officer/assign-officer.component.html-->
+<div class="page-wrapper">
+  
+  <div class="header-section">
+    <div class="brand-stripe"></div>
+    <div class="header-content">
+      <h1><mat-icon>admin_panel_settings</mat-icon> Assignment Console</h1>
+      <p>Review pending grievances and delegate to appropriate departments.</p>
+    </div>
+  </div>
+
+  <div *ngFor="let g of grievances" class="grievance-item" ...>
+  
+  <div class="item-status-stripe" [ngClass]="g.priority | lowercase"></div>
+  
+  <div class="item-content">
+    <div class="item-header">
+      <span class="category">{{ g.categoryName }}</span>
+      
+      <span *ngIf="g.reopenCount && g.reopenCount > 0" class="reopen-tag">
+        <mat-icon inline>refresh</mat-icon> Reopened ({{g.reopenCount}})
+      </span>
+      
+      <span class="date">{{ g.createdAt | date:'shortDate' }}</span>
+    </div>
+
+  <div class="console-layout">
+    
+    <div class="inbox-panel">
+      <div class="panel-header">
+        <h2>Pending Inbox <span class="badge" *ngIf="grievances.length">{{ grievances.length }}</span></h2>
+        <button mat-icon-button (click)="loadPendingGrievances()" matTooltip="Refresh List">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+
+      <div *ngIf="loading" class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Fetching pending items...</p>
+      </div>
+
+      <div *ngIf="!loading && grievances.length === 0" class="empty-state">
+        <div class="icon-circle">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <h3>All Caught Up!</h3>
+        <p>No pending grievances to assign.</p>
+      </div>
+
+      <div *ngIf="!loading && grievances.length > 0" class="grievance-list">
+        <div *ngFor="let g of grievances" 
+             class="grievance-item" 
+             [class.active]="selectedGrievance?.id === g.id"
+             (click)="selectGrievance(g)">
+          
+          <div class="item-status-stripe" [ngClass]="g.priority | lowercase"></div>
+          
+          <div class="item-content">
+            <div class="item-header">
+              <span class="category">{{ g.categoryName }}</span>
+              <span class="date">{{ g.createdAt | date:'shortDate' }}</span>
+            </div>
+            
+            <h3 class="title">{{ g.title }}</h3>
+            <p class="desc">{{ g.description }}</p>
+            
+            <div class="item-footer">
+              <div class="location">
+                <mat-icon>place</mat-icon> {{ g.location }}
+              </div>
+              <span class="priority-badge" [ngClass]="g.priority | lowercase">
+                {{ g.priority }} Priority
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-panel">
+      
+      <div class="placeholder-content" *ngIf="!selectedGrievance">
+        <mat-icon class="placeholder-icon">touch_app</mat-icon>
+        <h3>Select a Grievance</h3>
+        <p>Click on an item from the list on the left to view details and assign an officer.</p>
+      </div>
+
+      <div class="form-container" *ngIf="selectedGrievance">
+        <div class="form-header">
+          <h3>Assign Officer</h3>
+          <div class="grievance-summary">
+            <span class="label">Selected Issue:</span>
+            <span class="value">{{ selectedGrievance.title }}</span>
+          </div>
+        </div>
+
+        <form [formGroup]="assignForm" (ngSubmit)="assignOfficer()">
+          
+          <div class="form-section">
+            <label>1. Triage</label>
+            <div class="row-group">
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Priority Level</mat-label>
+                <mat-select formControlName="priority" (selectionChange)="onPriorityChange($event.value)">
+                  <mat-option value="LOW">Low</mat-option>
+                  <mat-option value="MEDIUM">Medium</mat-option>
+                  <mat-option value="HIGH">High</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Deadline (Days)</mat-label>
+                <input matInput type="number" min="1" formControlName="deadlineDays">
+                <mat-icon matSuffix>calendar_today</mat-icon>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label>2. Assignment</label>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Target Department</mat-label>
+              <mat-select formControlName="department" (selectionChange)="onDepartmentChange($event.value)">
+                <mat-option *ngFor="let dept of departments" [value]="dept">
+                  {{ dept }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Assign To Officer</mat-label>
+              <mat-select formControlName="officerId">
+                <mat-option *ngIf="filteredOfficers.length === 0" disabled>
+                  No officers found in this department
+                </mat-option>
+                <mat-option *ngFor="let officer of filteredOfficers" [value]="officer.id">
+                  {{ officer.name }}
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix>person_search</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <div class="form-section">
+            <label>3. Instructions</label>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Officer Remarks</mat-label>
+              <textarea matInput formControlName="remarks" rows="3" placeholder="Specific instructions..."></textarea>
+            </mat-form-field>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" mat-button (click)="selectedGrievance = null">Cancel</button>
+            <button type="submit" mat-raised-button color="primary" [disabled]="assignForm.invalid">
+              <mat-icon>assignment_turned_in</mat-icon> Confirm Assignment
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,121 @@
+<!-- frontend/CivicVision-frontend/src/app/modules/officer/assigned-grievances/assigned-grievances.component.html -->
+<div class="page-wrapper">
+  
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>Assigned Grievances</h1>
+      <p>Manage your active cases and submit resolutions</p>
+    </div>
+    </div>
+
+  <div class="filter-toolbar">
+    <div class="filter-item">
+      <label>Status</label>
+      <mat-form-field appearance="outline" class="dense-form-field">
+        <mat-select [(value)]="statusFilter" (selectionChange)="applyFilters()">
+          <mat-option value="ALL">All Statuses</mat-option>
+          <mat-option value="PENDING">Pending</mat-option>
+          <mat-option value="IN_PROGRESS">In Progress</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="filter-item">
+      <label>Priority</label>
+      <mat-form-field appearance="outline" class="dense-form-field">
+        <mat-select [(value)]="priorityFilter" (selectionChange)="applyFilters()">
+          <mat-option value="ALL">All Priorities</mat-option>
+          <mat-option value="LOW">Low</mat-option>
+          <mat-option value="MEDIUM">Medium</mat-option>
+          <mat-option value="HIGH">High</mat-option>
+          <mat-option value="URGENT">Urgent</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading your assignments...</p>
+  </div>
+
+  <div *ngIf="!loading && filteredGrievances.length === 0" class="empty-state">
+    <div class="icon-circle">
+      <i class="material-icons">assignment_turned_in</i>
+    </div>
+    <h3>No Assignments Found</h3>
+    <p>You have no grievances matching the current filters.</p>
+  </div>
+
+  <div *ngIf="!loading && filteredGrievances.length > 0" class="task-grid">
+    <mat-card *ngFor="let grievance of filteredGrievances" class="task-card">
+      
+      <div class="card-stripe"></div>
+
+      <div class="card-header">
+        <div class="id-badge">#{{ grievance.id }}</div>
+        <div class="meta-badges">
+          <span class="chip priority-{{ grievance.priority | lowercase }}">
+            {{ grievance.priority | titlecase }}
+          </span>
+          <span class="chip status-{{ grievance.status | lowercase }}">
+            {{ grievance.status | titlecase }}
+          </span>
+        </div>
+      </div>
+
+      <mat-card-content>
+        <h3 class="card-title">{{ grievance.title }}</h3>
+        
+        <div class="info-row">
+          <i class="material-icons">category</i>
+          <span>{{ grievance.categoryName }}</span>
+        </div>
+        
+        <div class="info-row">
+          <i class="material-icons">place</i>
+          <span>{{ grievance.location }}</span>
+        </div>
+
+        <div class="action-zone" *ngIf="grievance.status === 'IN_PROGRESS'">
+          <div class="zone-header">
+            <i class="material-icons">build</i> Action Required
+          </div>
+          
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Resolution Remarks</mat-label>
+            <textarea matInput rows="3" 
+                      placeholder="Describe how you resolved this..." 
+                      [(ngModel)]="remarksText"></textarea>
+          </mat-form-field>
+
+          <div class="file-upload-row">
+            <label class="custom-file-upload">
+              <input type="file" accept="image/*" (change)="onFileSelected($event)"/>
+              <i class="material-icons">cloud_upload</i> Upload Proof
+            </label>
+            <span class="file-name" *ngIf="selectedFile">{{ selectedFile.name }}</span>
+            <span class="file-name placeholder" *ngIf="!selectedFile">No file chosen</span>
+          </div>
+
+          <button mat-raised-button color="primary" class="submit-btn" (click)="openSubmitResolution(grievance)">
+            Submit for Review
+          </button>
+        </div>
+
+        <div class="status-message" *ngIf="grievance.status === 'RESOLUTION_SUBMITTED'">
+          <i class="material-icons">hourglass_empty</i>
+          <span>Resolution submitted. Waiting for admin approval.</span>
+        </div>
+
+      </mat-card-content>
+
+      <mat-card-actions align="end" class="card-footer">
+         <button mat-button color="primary" (click)="viewGrievanceDetails(grievance.id!)">
+           View Full Details
+         </button>
+      </mat-card-actions>
+      
+    </mat-card>
+  </div>
+</div>
